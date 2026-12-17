@@ -1,0 +1,42 @@
+Q3: Invoices + lines of one billing account (billing screen)
+Feature: Hash partitioning (8) on BillingAccountID
+
+WITH feature (0.356 ms median):
+  Aggregate
+  Sort
+  Nested Loop
+  Bitmap Heap Scan on invoice_p5
+  Bitmap Index Scan
+  Index Scan on invoicedetail_p5
+
+WITHOUT feature (0.641 ms median):
+  Aggregate
+  Incremental Sort
+  Merge Join
+  Merge Append
+  Index Scan on invoicedetail_p0
+  Index Scan on invoicedetail_p1
+  Index Scan on invoicedetail_p2
+  Index Scan on invoicedetail_p3
+  Index Scan on invoicedetail_p4
+  Index Scan on invoicedetail_p5
+  Index Scan on invoicedetail_p6
+  Index Scan on invoicedetail_p7
+  Sort
+  Append
+  Bitmap Heap Scan on invoice_p0
+  Bitmap Index Scan
+  Bitmap Heap Scan on invoice_p1
+  Bitmap Index Scan
+  Bitmap Heap Scan on invoice_p2
+  Bitmap Index Scan
+  Bitmap Heap Scan on invoice_p3
+  Bitmap Index Scan
+  Bitmap Heap Scan on invoice_p4
+  Bitmap Index Scan
+  Bitmap Heap Scan on invoice_p5
+  Bitmap Index Scan
+  Bitmap Heap Scan on invoice_p6
+  Bitmap Index Scan
+  Bitmap Heap Scan on invoice_p7
+  Bitmap Index Scan

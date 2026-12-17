@@ -1,0 +1,12 @@
+rootdir: /home/claude/final_project/part4_application
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 6 items
+
+tests/test_workflow.py::test_pages_render PASSED                         [ 16%]
+tests/test_workflow.py::test_duplicate_customer_is_rejected PASSED       [ 33%]
+tests/test_workflow.py::test_auto_approved_quote_to_policy PASSED        [ 50%]
+tests/test_workflow.py::test_referred_quote_goes_through_underwriting PASSED [ 66%]
+tests/test_workflow.py::test_decline_and_duplicate_open_quote PASSED     [ 83%]
+tests/test_workflow.py::test_customer_page_has_no_n_plus_one PASSED      [100%]
+
+============================== 6 passed in 2.00s ===============================

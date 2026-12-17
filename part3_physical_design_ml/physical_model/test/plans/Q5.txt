@@ -1,0 +1,33 @@
+Q5: Customer risk snapshot with regional benchmark
+Feature: Materialized view mv_customer_risk_snapshot
+
+WITH feature (0.072 ms median):
+  Index Scan on mv_customer_risk_snapshot
+
+WITHOUT feature (7.234 ms median):
+  Hash Join
+  Aggregate
+  Aggregate
+  Append
+  Seq Scan on rhb_2022
+  Seq Scan on rhb_2023
+  Seq Scan on rhb_2024
+  Seq Scan on rhb_2025
+  Seq Scan on rhb_other
+  Append
+  Seq Scan on rhb_2022
+  Seq Scan on rhb_2023
+  Seq Scan on rhb_2024
+  Seq Scan on rhb_2025
+  Seq Scan on rhb_other
+  Hash
+  Nested Loop
+  Limit
+  Merge Append
+  Index Scan on health_risk_profile_2023
+  Index Scan on health_risk_profile_2024
+  Index Scan on health_risk_profile_2025
+  Index Scan on health_risk_profile_2026
+  Index Scan on health_risk_profile_2027
+  Index Scan on health_risk_profile_old
+  Index Only Scan on customer

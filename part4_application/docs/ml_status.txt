@@ -1,0 +1,11 @@
+  chronic_risk_model           v1   TEST_AUC=0.8397  first version: promoted
+* chronic_risk_model           v2   TEST_AUC=0.8444  promoted: TEST_AUC 0.8444 vs champion 0.8432 (tolerance -0.005)
+  cost_model                   v1   TEST_MAE_USD=1998.1000  first version: promoted
+* cost_model                   v2   TEST_MAE_USD=2004.8200  promoted: TEST_MAE_USD 2,004.82 vs champion 2,002.64 (tolerance +2%)
+  note_specialty_classifier    v1   TEST_ACCURACY=0.8822  first version: promoted
+* note_specialty_classifier    v2   TEST_ACCURACY=0.8788  promoted: TEST_ACCURACY 0.8788 vs champion 0.8457 (tolerance -0.01)
+  risk_segmentation            v1   SILHOUETTE=0.1941  first version: promoted
+* risk_segmentation            v2   SILHOUETTE=0.1940  promoted: SILHOUETTE 0.1940 vs champion 0.1938 (tolerance -0.02)
+run 3 FILE_WATCH OK changed=['clinical_notes'] promoted=['note_specialty_classifier v2']
+run 2 FILE_WATCH OK changed=['insurance_cost'] promoted=['cost_model v2', 'chronic_risk_model v2', 'risk_segmentation v2']
+run 1 INITIAL OK changed=['insurance_cost', 'clinical_notes'] promoted=['cost_model v1', 'chronic_risk_model v1', 'risk_segmentation v1', 'note_specialty_classifier v1']

@@ -1,0 +1,16 @@
+# Part IV application + ML module (Python 3.11+)
+fastapi>=0.115
+uvicorn>=0.30
+SQLAlchemy>=2.0
+psycopg[binary]>=3.2
+Jinja2>=3.1
+python-multipart>=0.0.9
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+joblib>=1.4
+pyarrow>=16
+# tests and screenshots
+pytest>=8
+httpx>=0.27
+playwright>=1.45

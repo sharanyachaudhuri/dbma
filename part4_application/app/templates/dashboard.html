@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block content %}
+<h1>Dashboard</h1><p class="sub">Operational data store with ML-driven quote pricing</p>
+<div class="grid g4">
+<div class="card kpi"><div class="v">{{ "{:,}".format(kpi.customers) }}</div><div class="l">Customers in the ODS</div></div>
+<div class="card kpi"><div class="v">{{ "{:,}".format(kpi.policies) }}</div><div class="l">Policies in force</div></div>
+<div class="card kpi"><div class="v">{{ kpi.premium|money0 }}</div><div class="l">Annual premium written</div></div>
+<div class="card kpi"><div class="v">{{ "{:,}".format(kpi.notes) }}</div><div class="l">Clinical notes parsed (NLP)</div></div></div>
+<div class="grid g2">
+<div class="card"><h2>Quote pipeline</h2><table><tr><th>Status</th><th class="num">Quotes</th></tr>
+{% for st in ['PRICED','REFERRED','ACCEPTED','BOUND','DECLINED','EXPIRED'] %}<tr><td><span class="pill s-{{st}}">{{ st }}</span></td><td class="num">{{ counts.get(st,0) }}</td></tr>{% endfor %}</table>
+<p style="margin-top:12px"><a class="btn" href="/customers">Start a quote</a> <a class="btn secondary" href="/underwriting">Underwriting queue ({{ counts.get('REFERRED',0) }})</a></p></div>
+<div class="card"><h2>Customer risk tiers (latest scores)</h2>{% set tot = tiers.values()|sum %}
+{% for t in ['LOW','MEDIUM','HIGH','VERY_HIGH'] %}<div style="display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin:9px 0">
+<span class="pill t-{{t}}">{{ t }}</span><div class="bar"><i style="width:{{ (tiers.get(t,0) / (tot or 1) * 100)|round(1) }}%"></i></div><span class="num small">{{ "{:,}".format(tiers.get(t,0)) }}</span></div>{% endfor %}
+<p class="small muted">Scored by the active models after the last pipeline run.</p></div></div>
+<div class="grid g2">
+<div class="card"><h2>Active models (champions)</h2><table><tr><th>Model</th><th>Version</th><th>Metric</th><th>Trained</th></tr>
+{% for m in models %}<tr><td>{{ m.model_name }}</td><td>{{ m.model_version }}</td><td>{{ m.metric_name }} = {{ '%.4g' % m.metric_value }}</td><td class="small">{{ m.trained_on }}</td></tr>{% endfor %}</table>
+{% if last_run %}<p class="small muted" style="margin-top:10px">Last pipeline run #{{ last_run.run_id }} ({{ last_run.trigger }}) <span class="pill s-{{ last_run.status }}">{{ last_run.status }}</span> {{ last_run.started_at.strftime('%Y-%m-%d %H:%M') }}</p>{% endif %}</div>
+<div class="card"><h2>Recent quotes</h2><table><tr><th>#</th><th>Customer</th><th>Plan</th><th>Tier</th><th class="num">Premium</th><th>Status</th></tr>
+{% for q in recent %}<tr><td><a href="/quotes/{{q.quote_id}}/{{q.quote_date}}">{{ q.quote_id }}</a></td><td>{{ q.customer.first_name }} {{ q.customer.last_name }}</td><td>{{ q.plan_name }}</td><td><span class="pill t-{{q.risk_tier}}">{{ q.risk_tier }}</span></td><td class="num">{{ q.quoted_annual_premium|money }}</td><td><span class="pill s-{{q.status}}">{{ q.status }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No quotes yet</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

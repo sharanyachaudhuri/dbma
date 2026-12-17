@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{% block title %}Quote-to-Policy{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/static/style.css"></head><body>
+<header><div class="brand">Quote-to-Policy</div><nav>
+<a href="/" class="{{ 'on' if request.url.path == '/' }}">Dashboard</a>
+<a href="/customers" class="{{ 'on' if request.url.path.startswith('/customers') or request.url.path.startswith('/quotes') }}">Customers &amp; quotes</a>
+<a href="/underwriting" class="{{ 'on' if request.url.path.startswith('/underwriting') }}">Underwriting</a>
+<a href="/admin/pipeline" class="{{ 'on' if request.url.path.startswith('/admin') }}">ML pipeline</a></nav></header>
+<main>{% if request.query_params.get('msg') %}<div class="flash {{ request.query_params.get('kind','ok') }}">{{ request.query_params.get('msg') }}</div>{% endif %}
+{% block content %}{% endblock %}</main>
+<footer>Page served with <b>{{ sql.n }}</b> SQL statement{{ '' if sql.n == 1 else 's' }} ({{ '%.1f' % sql.ms }} ms in the database) &middot; PostgreSQL 16 &middot; SQLAlchemy ORM &middot; {{ today }}</footer>
+</body></html>

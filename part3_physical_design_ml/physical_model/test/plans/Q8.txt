@@ -1,0 +1,47 @@
+Q8: Open quotes expiring in the next 7 days
+Feature: Partial index on open quotes
+
+WITH feature (0.502 ms median):
+  Append
+  Index Scan on quote_2026_01
+  Index Scan on quote_2026_02
+  Index Scan on quote_2026_03
+  Index Scan on quote_2026_04
+  Index Scan on quote_2026_05
+  Index Scan on quote_2026_06
+  Index Scan on quote_2026_07
+  Index Scan on quote_2026_08
+  Index Scan on quote_2026_09
+  Index Scan on quote_2026_10
+  Bitmap Heap Scan on quote_2026_11
+  Bitmap Index Scan
+  Seq Scan on quote_2026_12
+  Seq Scan on quote_2027_01
+  Seq Scan on quote_2027_02
+  Seq Scan on quote_2027_03
+  Seq Scan on quote_2027_04
+  Seq Scan on quote_2027_05
+  Seq Scan on quote_2027_06
+  Seq Scan on quote_default
+
+WITHOUT feature (3.812 ms median):
+  Append
+  Seq Scan on quote_2026_01
+  Seq Scan on quote_2026_02
+  Seq Scan on quote_2026_03
+  Seq Scan on quote_2026_04
+  Seq Scan on quote_2026_05
+  Seq Scan on quote_2026_06
+  Seq Scan on quote_2026_07
+  Seq Scan on quote_2026_08
+  Seq Scan on quote_2026_09
+  Seq Scan on quote_2026_10
+  Seq Scan on quote_2026_11
+  Seq Scan on quote_2026_12
+  Seq Scan on quote_2027_01
+  Seq Scan on quote_2027_02
+  Seq Scan on quote_2027_03
+  Seq Scan on quote_2027_04
+  Seq Scan on quote_2027_05
+  Seq Scan on quote_2027_06
+  Seq Scan on quote_default

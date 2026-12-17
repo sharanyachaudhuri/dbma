@@ -1,0 +1,28 @@
+zone   | table                      | rows
+bronze | medical_cost               | 7,525
+bronze | places_benchmark           | 28,640
+bronze | clinical_notes             | 600
+silver | quarantine_medical_cost    | 0
+silver | medical_cost               | 7,500
+silver | places_benchmark           | 28,640
+silver | clinical_notes             | 600
+gold   | health_risk_profile        | 7,500
+gold   | medical_document_metadata  | 600
+gold   | mart_risk_by_group         | 105
+
+Top-2 costliest groups per state (members >= 20):
++-----+--------+-------------+-------+--------+-----------+-------------------+-------------------+-------------+
+|state|age_band|smoker_status|members|avg_cost|median_cost|cardiometabolic_pct|county_diabetes_pct|rank_in_state|
++-----+--------+-------------+-------+--------+-----------+-------------------+-------------------+-------------+
+|AK   |60s     |FORMER       |26     |39050.0 |18036.0    |19.2               |11.2               |1            |
+|AK   |70s     |NEVER        |57     |33199.0 |13090.0    |36.8               |11.7               |2            |
+|CA   |70s     |CURRENT      |33     |66707.0 |28369.0    |42.4               |11.9               |1            |
+|CA   |70s     |FORMER       |43     |57244.0 |29645.0    |32.6               |11.8               |2            |
+|NY   |60s     |CURRENT      |36     |77486.0 |26301.0    |33.3               |11.3               |1            |
+|NY   |70s     |CURRENT      |25     |58303.0 |28219.0    |32.0               |11.2               |2            |
+|OH   |70s     |CURRENT      |40     |84437.0 |40473.0    |57.5               |11.0               |1            |
+|OH   |60s     |CURRENT      |43     |60897.0 |31263.0    |41.9               |10.9               |2            |
+|TX   |70s     |CURRENT      |67     |62199.0 |35856.0    |38.8               |11.4               |1            |
+|TX   |70s     |FORMER       |83     |52673.0 |25593.0    |45.8               |11.8               |2            |
++-----+--------+-------------+-------+--------+-----------+-------------------+-------------------+-------------+
+

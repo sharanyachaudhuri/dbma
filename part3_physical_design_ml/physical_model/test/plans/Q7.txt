@@ -1,0 +1,9 @@
+Q7: Clinical notes search: 'Cardiovascular'
+Feature: GIN index on generated tsvector
+
+WITH feature (0.567 ms median):
+  Bitmap Heap Scan on unstructured_medical_document
+  Bitmap Index Scan
+
+WITHOUT feature (18.048 ms median):
+  Seq Scan on unstructured_medical_document

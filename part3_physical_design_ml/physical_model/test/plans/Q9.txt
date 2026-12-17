@@ -1,0 +1,24 @@
+Q9: Unpaid invoices past due (dunning job)
+Feature: Partial index Invoice(DueDate) WHERE PaidDate IS NULL
+
+WITH feature (0.467 ms median):
+  Append
+  Index Scan on invoice_p0
+  Index Scan on invoice_p1
+  Index Scan on invoice_p2
+  Index Scan on invoice_p3
+  Index Scan on invoice_p4
+  Index Scan on invoice_p5
+  Index Scan on invoice_p6
+  Index Scan on invoice_p7
+
+WITHOUT feature (4.008 ms median):
+  Append
+  Seq Scan on invoice_p0
+  Seq Scan on invoice_p1
+  Seq Scan on invoice_p2
+  Seq Scan on invoice_p3
+  Seq Scan on invoice_p4
+  Seq Scan on invoice_p5
+  Seq Scan on invoice_p6
+  Seq Scan on invoice_p7

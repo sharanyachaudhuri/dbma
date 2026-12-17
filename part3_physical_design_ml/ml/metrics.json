@@ -1,0 +1,438 @@
+{
+  "cleaning_insurance": {
+    "rows_raw": 7500,
+    "duplicates": 0,
+    "failed_range_checks": 0,
+    "rows_clean": 7500,
+    "missing_values": 0
+  },
+  "cleaning_brfss": {
+    "rows": 500,
+    "rows_with_outcome": 500,
+    "income_refused_or_unknown": 117
+  },
+  "cleaning_places": {
+    "rows": 19184,
+    "counties": 251,
+    "measures": 40,
+    "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CO"
+    ]
+  },
+  "cleaning_mtsamples": {
+    "rows": 4999,
+    "empty_transcriptions_dropped": 33,
+    "specialties": 40
+  },
+  "model_A_cost": {
+    "selected": "Linear regression",
+    "candidates": {
+      "Linear regression": {
+        "CV MAE ($)": 2017,
+        "Test MAE ($)": 2019,
+        "Test R\u00b2": 0.885
+      },
+      "Random forest": {
+        "CV MAE ($)": 2233,
+        "Test MAE ($)": 2195,
+        "Test R\u00b2": 0.863
+      },
+      "Gradient boosting (HistGB)": {
+        "CV MAE ($)": 2152,
+        "Test MAE ($)": 2115,
+        "Test R\u00b2": 0.874
+      }
+    },
+    "baseline_mae": 5787.0,
+    "top_features": {
+      "smoker": 1.109,
+      "insurance_plan": 0.2121,
+      "chronic_diseases": 0.1912,
+      "hospitalizations_last_year": 0.1077,
+      "age": 0.0435,
+      "exercise_num": 0.0435,
+      "children": 0.0105,
+      "bmi": 0.0078
+    }
+  },
+  "model_B_chronic": {
+    "multimorbidity|Logistic regression": {
+      "prevalence": 0.159,
+      "CV ROC-AUC": 0.835,
+      "CV sd": 0.018,
+      "Test ROC-AUC": 0.842,
+      "Test PR-AUC": 0.52,
+      "Brier": 0.101
+    },
+    "multimorbidity|Gradient boosting (HistGB)": {
+      "prevalence": 0.159,
+      "CV ROC-AUC": 0.828,
+      "CV sd": 0.015,
+      "Test ROC-AUC": 0.829,
+      "Test PR-AUC": 0.503,
+      "Brier": 0.104
+    },
+    "diabetes|Logistic regression": {
+      "prevalence": 0.591,
+      "CV ROC-AUC": 0.642,
+      "CV sd": 0.012,
+      "Test ROC-AUC": 0.632,
+      "Test PR-AUC": 0.683,
+      "Brier": 0.23
+    },
+    "diabetes|Gradient boosting (HistGB)": {
+      "prevalence": 0.591,
+      "CV ROC-AUC": 0.625,
+      "CV sd": 0.009,
+      "Test ROC-AUC": 0.624,
+      "Test PR-AUC": 0.671,
+      "Brier": 0.232
+    },
+    "selected": {
+      "multimorbidity": "Logistic regression",
+      "diabetes": "Logistic regression"
+    },
+    "top_features_multimorbidity": {
+      "stress_level": 0.328,
+      "smoker": 0.0236,
+      "occupation": 0.0049,
+      "sleep_hours": 0.0017,
+      "gender": 0.0016,
+      "systolic_bp": 0.0007
+    }
+  },
+  "fairness": [
+    {
+      "group": "gender",
+      "value": "Female",
+      "n": 731,
+      "AUC": 0.813,
+      "actual rate": 0.141,
+      "flag rate": 0.211,
+      "true-positive rate": 0.583
+    },
+    {
+      "group": "gender",
+      "value": "Male",
+      "n": 769,
+      "AUC": 0.866,
+      "actual rate": 0.177,
+      "flag rate": 0.221,
+      "true-positive rate": 0.632
+    },
+    {
+      "group": "income_band",
+      "value": "low",
+      "n": 505,
+      "AUC": 0.84,
+      "actual rate": 0.16,
+      "flag rate": 0.222,
+      "true-positive rate": 0.679
+    },
+    {
+      "group": "income_band",
+      "value": "middle",
+      "n": 495,
+      "AUC": 0.828,
+      "actual rate": 0.166,
+      "flag rate": 0.198,
+      "true-positive rate": 0.537
+    },
+    {
+      "group": "income_band",
+      "value": "high",
+      "n": 500,
+      "AUC": 0.855,
+      "actual rate": 0.152,
+      "flag rate": 0.228,
+      "true-positive rate": 0.618
+    },
+    {
+      "group": "region",
+      "value": "Central",
+      "n": 278,
+      "AUC": 0.837,
+      "actual rate": 0.133,
+      "flag rate": 0.212,
+      "true-positive rate": 0.649
+    },
+    {
+      "group": "region",
+      "value": "Northeast",
+      "n": 307,
+      "AUC": 0.836,
+      "actual rate": 0.169,
+      "flag rate": 0.212,
+      "true-positive rate": 0.615
+    },
+    {
+      "group": "region",
+      "value": "Northwest",
+      "n": 315,
+      "AUC": 0.857,
+      "actual rate": 0.175,
+      "flag rate": 0.181,
+      "true-positive rate": 0.527
+    },
+    {
+      "group": "region",
+      "value": "Southeast",
+      "n": 284,
+      "AUC": 0.857,
+      "actual rate": 0.141,
+      "flag rate": 0.225,
+      "true-positive rate": 0.725
+    },
+    {
+      "group": "region",
+      "value": "Southwest",
+      "n": 316,
+      "AUC": 0.836,
+      "actual rate": 0.174,
+      "flag rate": 0.25,
+      "true-positive rate": 0.582
+    }
+  ],
+  "model_B2_brfss": {
+    "rows": 500,
+    "prevalence": 0.342,
+    "cv_auc_mean": 0.589,
+    "cv_auc_sd": 0.055,
+    "odds_ratio_per_sd": {
+      "any_exercise": 0.793,
+      "female": 0.817,
+      "income_level": 0.86,
+      "current_smoker": 1.104,
+      "bmi_category": 1.135,
+      "age": 1.258
+    }
+  },
+  "model_C_segments": {
+    "k": 4,
+    "silhouette_by_k": {
+      "3": 0.1973,
+      "4": 0.1921,
+      "5": 0.19,
+      "6": 0.1529,
+      "7": 0.1483
+    },
+    "profiles": [
+      {
+        "segment": 0,
+        "members": 2550,
+        "avg_age": 30.4,
+        "avg_bmi": 26.8,
+        "pct_smoker": 0.9,
+        "avg_stress": 3.8,
+        "avg_chronic": 0.4,
+        "pct_diabetes": 47.4,
+        "median_cost": 12585.8
+      },
+      {
+        "segment": 1,
+        "members": 2341,
+        "avg_age": 53.1,
+        "avg_bmi": 29.2,
+        "pct_smoker": 0.0,
+        "avg_stress": 3.7,
+        "avg_chronic": 0.4,
+        "pct_diabetes": 68.2,
+        "median_cost": 14821.3
+      },
+      {
+        "segment": 2,
+        "members": 1167,
+        "avg_age": 41.3,
+        "avg_bmi": 28.5,
+        "pct_smoker": 0.6,
+        "avg_stress": 7.0,
+        "avg_chronic": 2.0,
+        "pct_diabetes": 67.6,
+        "median_cost": 20081.4
+      },
+      {
+        "segment": 3,
+        "members": 1442,
+        "avg_age": 41.7,
+        "avg_bmi": 28.0,
+        "pct_smoker": 100.0,
+        "avg_stress": 5.9,
+        "avg_chronic": 0.7,
+        "pct_diabetes": 58.5,
+        "median_cost": 28931.5
+      }
+    ]
+  },
+  "model_C2_county": {
+    "k": 2,
+    "silhouette_by_k": {
+      "2": 0.4418,
+      "3": 0.3292,
+      "4": 0.286,
+      "5": 0.3127,
+      "6": 0.2694
+    },
+    "measures": [
+      "DIABETES",
+      "CHD",
+      "OBESITY",
+      "CSMOKING",
+      "LPA",
+      "BPHIGH",
+      "HIGHCHOL",
+      "COPD",
+      "STROKE",
+      "DEPRESSION"
+    ],
+    "tier_profile": [
+      {
+        "county_risk_tier": "LOW",
+        "counties": 108,
+        "DIABETES": 10.8,
+        "CHD": 6.6,
+        "OBESITY": 30.6,
+        "CSMOKING": 13.3,
+        "LPA": 21.8,
+        "BPHIGH": 33.3,
+        "HIGHCHOL": 35.3,
+        "COPD": 6.7,
+        "STROKE": 3.4,
+        "DEPRESSION": 21.6
+      },
+      {
+        "county_risk_tier": "HIGH",
+        "counties": 143,
+        "DIABETES": 16.3,
+        "CHD": 9.2,
+        "OBESITY": 41.0,
+        "CSMOKING": 18.8,
+        "LPA": 34.5,
+        "BPHIGH": 45.8,
+        "HIGHCHOL": 41.1,
+        "COPD": 10.4,
+        "STROKE": 5.0,
+        "DEPRESSION": 23.7
+      }
+    ],
+    "state_mix": {
+      "LOW": {
+        "AK": 20,
+        "AL": 11,
+        "AR": 8,
+        "AZ": 10,
+        "CO": 59
+      },
+      "HIGH": {
+        "AK": 10,
+        "AL": 56,
+        "AR": 67,
+        "AZ": 5,
+        "CO": 5
+      }
+    }
+  },
+  "model_D_anomaly": {
+    "flagged": 75,
+    "pct_cost_above_prediction": 40.0,
+    "median_actual_over_predicted": 0.98
+  },
+  "model_E_nlp": {
+    "notes": 4966,
+    "term_frequency": {
+      "cardiac": 1006,
+      "hypertension": 627,
+      "family_history": 489,
+      "cancer": 470,
+      "diabetes": 384,
+      "smoking": 300,
+      "obesity": 213,
+      "copd_asthma": 198,
+      "ckd": 145
+    },
+    "validation_vs_keywords": {
+      "diabetes": {
+        "notes_flagged": 384,
+        "keyword_says_yes": 73,
+        "recall_vs_keywords": 0.959,
+        "flags_also_in_keywords": 0.182
+      },
+      "hypertension": {
+        "notes_flagged": 627,
+        "keyword_says_yes": 84,
+        "recall_vs_keywords": 0.964,
+        "flags_also_in_keywords": 0.129
+      },
+      "smoking": {
+        "notes_flagged": 300,
+        "keyword_says_yes": 14,
+        "recall_vs_keywords": 0.857,
+        "flags_also_in_keywords": 0.04
+      },
+      "cancer": {
+        "notes_flagged": 470,
+        "keyword_says_yes": 235,
+        "recall_vs_keywords": 0.906,
+        "flags_also_in_keywords": 0.453
+      }
+    },
+    "specialty_classifier": {
+      "classes": [
+        "Cardiovascular / Pulmonary",
+        "Orthopedic",
+        "Gastroenterology",
+        "Neurology",
+        "Urology",
+        "Obstetrics / Gynecology",
+        "ENT - Otolaryngology",
+        "Neurosurgery",
+        "Hematology - Oncology"
+      ],
+      "notes": 1764,
+      "cv_macro_f1": 0.757,
+      "cv_accuracy": 0.791,
+      "majority_class_share": 0.21
+    }
+  },
+  "risk_tiers": [
+    {
+      "risk_tier": "LOW",
+      "members": 2965,
+      "median_actual_cost": 11689.0,
+      "avg_predicted_cost": 11601.0,
+      "pct_2plus_chronic": 2.0,
+      "loading_%": -5.0,
+      "quoted premium on $760 base": 722.0
+    },
+    {
+      "risk_tier": "MEDIUM",
+      "members": 2673,
+      "median_actual_cost": 17803.0,
+      "avg_predicted_cost": 18166.0,
+      "pct_2plus_chronic": 20.0,
+      "loading_%": 0.0,
+      "quoted premium on $760 base": 760.0
+    },
+    {
+      "risk_tier": "HIGH",
+      "members": 1486,
+      "median_actual_cost": 26548.0,
+      "avg_predicted_cost": 25707.0,
+      "pct_2plus_chronic": 31.0,
+      "loading_%": 15.0,
+      "quoted premium on $760 base": 874.0
+    },
+    {
+      "risk_tier": "VERY_HIGH",
+      "members": 376,
+      "median_actual_cost": 34727.0,
+      "avg_predicted_cost": 35163.0,
+      "pct_2plus_chronic": 44.0,
+      "loading_%": 35.0,
+      "quoted premium on $760 base": 1026.0
+    }
+  ]
+}

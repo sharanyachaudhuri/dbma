@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<h1>Customers</h1><p class="sub">UC1 - identify an existing customer or register a new one</p>
+<div class="card"><form method="get" style="display:flex;gap:10px"><input name="q" value="{{ q }}" placeholder="Search last name, member id (MIC...) or customer number" autofocus>
+<button class="btn">Search</button><a class="btn secondary" href="/customers/new" style="white-space:nowrap">+ New customer</a></form></div>
+<div class="card"><table><tr><th>#</th><th>Name</th><th>Member id</th><th>Date of birth</th><th>Gender</th><th></th></tr>
+{% for c in rows %}<tr><td>{{ c.customer_id }}</td><td><a href="/customers/{{c.customer_id}}">{{ c.first_name }} {{ c.last_name }}</a></td><td class="mono">{{ c.legacy_id or '' }}</td><td>{{ c.dob }}</td><td>{{ c.gender }}</td>
+<td style="text-align:right"><a class="btn secondary" href="/quotes/new?customer_id={{c.customer_id}}">Get a quote</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No customers match.</td></tr>{% endfor %}</table>
+{% if next_after %}<p style="margin-top:12px"><a class="btn secondary" href="/customers?q={{q}}&after={{next_after}}">Next 25 &rarr;</a></p>{% endif %}</div>
+{% endblock %}

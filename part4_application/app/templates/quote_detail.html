@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}
+<div class="steps"><span>1 Customer</span><span>2 Plan &amp; health questionnaire</span><span class="{{ 'on' if q.status in ['PRICED','REFERRED','DECLINED'] }}">3 Quote</span><span class="{{ 'on' if q.status == 'ACCEPTED' }}">4 Accept</span><span class="{{ 'on' if q.status == 'BOUND' }}">5 Policy</span></div>
+<h1>Quote #{{ q.quote_id }} <span class="pill s-{{ q.status }}">{{ q.status }}</span></h1>
+<p class="sub">{{ q.customer.full_name }} (<a href="/customers/{{ q.customer_id }}">#{{ q.customer_id }}</a>) &middot; {{ q.plan_name }} &middot; quoted {{ q.quote_date }}, valid until {{ q.expiry_date }}</p>
+<div class="grid g3">
+<div class="card"><h2>Annual premium</h2><div class="big">{{ q.quoted_annual_premium|money }}</div>
+<table class="small" style="margin-top:8px"><tr><td>Base plan + riders</td><td class="num">{{ q.base_premium|money }}</td></tr>
+<tr><td>Risk loading ({{ q.risk_tier }})</td><td class="num">{{ '%+.1f' % q.risk_loading_pct }}%</td></tr>
+{% for r in q.riders %}<tr><td class="muted">incl. {{ r.rider_name }}</td><td class="num muted">{{ r.rider_premium|money }}</td></tr>{% endfor %}
+<tr><td><b>Monthly</b></td><td class="num"><b>{{ (q.quoted_annual_premium / 12)|money }}</b></td></tr></table></div>
+<div class="card"><h2>ML risk assessment</h2><p><span class="pill t-{{ q.risk_tier }}">{{ q.risk_tier }}</span></p>
+<table class="small"><tr><td>Predicted annual medical cost</td><td class="num">{{ q.predicted_annual_cost|money0 }}</td></tr>
+<tr><td>Probability of 2+ chronic conditions</td><td class="num">{{ q.chronic_risk_probability|pct }}</td></tr>
+<tr><td>Risk segment</td><td class="num">{{ q.top_factors.segment if q.top_factors }}</td></tr>
+<tr><td>Models used</td><td class="num mono">{{ q.model_version }}</td></tr>
+<tr><td>Decision</td><td class="num">{{ 'Auto-approved' if q.underwriting_decision == 'AUTO_APPROVE' else 'Referred to an underwriter' }}</td></tr></table></div>
+<div class="card"><h2>Why this price? (this applicant)</h2>{% if q.top_factors and q.top_factors.cost_drivers %}
+<table class="small"><tr><th>Factor</th><th class="num">Effect on predicted cost</th></tr>{% for d in q.top_factors.cost_drivers %}<tr><td>{{ d.feature|label }}</td><td class="num">{{ '%+.0f' % d.effect_usd }} USD</td></tr>{% endfor %}</table>
+<p class="small muted">Contribution of each answer compared with an average member (linear cost model). Stored with the quote for audit.</p>{% else %}<p class="muted small">Explanations available for linear models only.</p>{% endif %}</div></div>
+{% if q.underwriter_note %}<div class="card"><h2>Underwriter decision</h2><p>{{ q.underwriter_note }}</p></div>{% endif %}
+<div class="card">{% if q.status == 'PRICED' %}<form method="post" action="/quotes/{{q.quote_id}}/{{q.quote_date}}/accept" class="inline"><button class="btn ok">Accept quote and sign application (UC8)</button></form>
+{% elif q.status == 'ACCEPTED' %}<form method="post" action="/quotes/{{q.quote_id}}/{{q.quote_date}}/issue" class="inline"><button class="btn">Issue policy (UC9)</button></form> <span class="muted small">Creates the contract, billing account, first invoice and agent commission in one transaction.</span>
+{% elif q.status == 'REFERRED' %}<p>This quote waits for an underwriter. <a href="/underwriting/{{q.quote_id}}/{{q.quote_date}}">Open it in the underwriting queue</a>.</p>
+{% elif q.status == 'BOUND' %}<p>Issued as policy <a href="/policies/{{q.line_of_business}}/{{q.series_name}}/{{q.plan_name}}/{{q.contract_number}}">{{ q.contract_number }}</a> on {{ q.bound_date }}.</p>
+{% else %}<p class="muted">No further action.</p>{% endif %}</div>
+{% endblock %}

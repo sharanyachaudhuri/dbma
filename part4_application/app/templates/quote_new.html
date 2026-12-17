@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block content %}
+<div class="steps"><span>1 Customer</span><span class="on">2 Plan &amp; health questionnaire</span><span>3 Quote</span><span>4 Accept</span><span>5 Policy</span></div>
+<h1>New quote for {{ c.full_name }} <span class="muted small">#{{ c.customer_id }}, age {{ c.age }}</span></h1>
+<p class="sub">UC2 + UC3 - choose the plan and riders, then confirm today's health questionnaire{% if h %} (pre-filled from the assessment of {{ h.assessment_date }}){% endif %}</p>
+<form method="post" action="/quotes/new"><input type="hidden" name="customer_id" value="{{ c.customer_id }}">
+<div class="card"><h2>Plan and riders</h2><div class="fields f3">
+<div style="grid-column:span 2"><label>Plan</label><select name="plan" id="plan" onchange="showRiders()">{% for p in plans %}<option value="{{p.line_of_business}}|{{p.series_name}}|{{p.plan_name}}" {{ 'selected' if p.plan_name == 'CI-25K' }}>{{ p.plan_name }} - {{ p.description }} ({{ p.annualized_premium|money0 }}/yr)</option>{% endfor %}</select></div>
+<div><label>Writing agent</label><select name="agent"><option value="">Direct (no agent)</option>{% for a in agents %}<option value="{{ a.manager_contract_id }}" {{ 'selected' if loop.first }}>{{ a.sit_code }} ({{ a.role }})</option>{% endfor %}</select></div></div>
+<div style="margin-top:12px">{% for p in plans %}<div class="riders" data-plan="{{p.line_of_business}}|{{p.series_name}}|{{p.plan_name}}" style="display:none">
+{% for r in p.riders if r.rider_name != 'BASE' %}<label class="check"><input type="checkbox" name="riders" value="{{ r.rider_name }}" checked> {{ r.rider_name }} - {{ r.description }} (+{{ r.annualized_premium|money0 }}/yr)</label>{% else %}<span class="muted small">No optional riders</span>{% endfor %}</div>{% endfor %}</div></div>
+<div class="card"><h2>Health questionnaire</h2><div class="fields">
+<div><label>BMI</label><input name="bmi" type="number" step="any" value="{{ h.bmi if h else 26 }}" required></div>
+<div><label>Smoking</label><select name="smoker_status">{% for v in ['NEVER','FORMER','CURRENT'] %}<option {{ 'selected' if h and h.smoker_status==v }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label>Exercise</label><select name="exercise_level">{% for v in ['LOW','MODERATE','HIGH'] %}<option {{ 'selected' if h and h.exercise_level==v }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label>Alcoholic drinks / week</label><input name="alcohol_per_week" type="number" step="any" value="{{ h.alcohol_per_week if h else 2 }}"></div>
+<div><label>Blood pressure (systolic)</label><input name="systolic_bp" type="number" value="{{ h.systolic_bp if h else 120 }}"></div>
+<div><label>Blood pressure (diastolic)</label><input name="diastolic_bp" type="number" value="{{ h.diastolic_bp if h else 80 }}"></div>
+<div><label>Cholesterol (mg/dL)</label><input name="cholesterol" type="number" value="{{ h.cholesterol if h else 190 }}"></div>
+<div><label>Sleep hours / day</label><input name="sleep_hours" type="number" step="any" value="{{ h.sleep_hours if h else 7 }}"></div>
+<div><label>Stress level (1-10)</label><input name="stress_level" type="number" step="any" min="1" max="10" value="{{ h.stress_level if h else 5 }}"></div>
+<div><label>Chronic conditions</label><input name="chronic_disease_count" type="number" min="0" value="{{ h.chronic_disease_count if h else 0 }}"></div>
+<div><label>Doctor visits / year</label><input name="doctor_visits" type="number" min="0" value="{{ h.doctor_visits if h else 2 }}"></div>
+<div><label>Hospital stays last year</label><input name="hospitalizations" type="number" min="0" value="{{ h.hospitalizations if h else 0 }}"></div>
+<div><label>Annual income (USD)</label><input name="annual_income" type="number" value="{{ h.annual_income if h else 60000 }}"></div>
+<div><label>Occupation</label><select name="occupation">{% for v in ['Construction Worker','Doctor','Driver','Engineer','Lawyer','Manager','Nurse','Office Worker','Retail Worker','Teacher','Technician'] %}<option {{ 'selected' if h and h.occupation==v }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label>Marital status</label><select name="marital_status">{% for v in ['Single','Married','Divorced','Widowed'] %}<option {{ 'selected' if h and h.marital_status==v }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label>Dependents</label><input name="dependents" type="number" min="0" value="{{ h.dependents if h else 0 }}"></div>
+<div><label>Region</label><select name="region">{% for v in ['Central','Northeast','Northwest','Southeast','Southwest'] %}<option {{ 'selected' if h and h.region==v }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label>Current coverage level</label><select name="coverage_level">{% for v in ['Basic','Standard','Premium','Gold'] %}<option {{ 'selected' if (h and h.coverage_level==v) or (not h and v=='Standard') }}>{{ v }}</option>{% endfor %}</select></div>
+<div class="check" style="margin-top:20px"><input type="checkbox" name="diabetes" id="dia" {{ 'checked' if h and h.diabetes }}><label for="dia" style="margin:0">Diagnosed diabetes</label></div></div>
+<p style="margin-top:16px"><button class="btn">Get my quote</button> <span class="muted small">The ML models price the quote in real time.</span></p></div></form>
+<script>function showRiders(){var v=document.getElementById('plan').value;document.querySelectorAll('.riders').forEach(function(d){var on=d.dataset.plan===v;d.style.display=on?'block':'none';d.querySelectorAll('input').forEach(function(i){i.disabled=!on})})}showRiders()</script>
+{% endblock %}

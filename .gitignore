@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+part4_application/lake/
+part4_application/demo_batches/
+.env

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<h1>Review quote #{{ q.quote_id }} <span class="pill s-{{ q.status }}">{{ q.status }}</span></h1>
+<p class="sub">{{ q.customer.full_name }}, age {{ q.customer.age }} &middot; {{ q.plan_name }} &middot; base {{ q.base_premium|money }}, model loading {{ '%+.0f' % q.risk_loading_pct }}% &rarr; {{ q.quoted_annual_premium|money }}</p>
+<div class="grid g2">
+<div class="card"><h2>Model output</h2><p><span class="pill t-{{ q.risk_tier }}">{{ q.risk_tier }}</span></p><table class="small">
+<tr><td>Predicted annual cost</td><td class="num">{{ q.predicted_annual_cost|money0 }}</td></tr><tr><td>Chronic-risk probability</td><td class="num">{{ q.chronic_risk_probability|pct }}</td></tr>
+{% for d in (q.top_factors.cost_drivers if q.top_factors else []) %}<tr><td class="muted">driver: {{ d.feature|label }}</td><td class="num muted">{{ '%+.0f' % d.effect_usd }} USD</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Health questionnaire ({{ h.assessment_date if h }})</h2>{% if h %}<table class="small"><tr><td>BMI</td><td>{{ h.bmi }}</td><td>Smoker</td><td>{{ h.smoker_status }}</td></tr>
+<tr><td>Blood pressure</td><td>{{ h.systolic_bp }}/{{ h.diastolic_bp }}</td><td>Cholesterol</td><td>{{ h.cholesterol }}</td></tr><tr><td>Chronic conditions</td><td>{{ h.chronic_disease_count }}</td><td>Diabetes</td><td>{{ 'yes' if h.diabetes else 'no' }}</td></tr>
+<tr><td>Hospital stays</td><td>{{ h.hospitalizations }}</td><td>Stress</td><td>{{ h.stress_level }}</td></tr></table>{% endif %}</div></div>
+<div class="card"><h2>Clinical notes on file ({{ q.customer.notes|length }}) - risk terms extracted by the NLP model</h2>
+{% for n, txt in notes %}<p style="margin:10px 0 4px"><b>{{ n.specialty }}</b> &middot; {{ n.title }} {% for t in (n.risk_terms or []) %}<span class="tag">{{ t }}</span>{% endfor %}</p><div class="note">{{ txt }}</div>{% else %}<p class="muted">No clinical notes.</p>{% endfor %}</div>
+{% if q.status == 'REFERRED' %}<form method="post" class="card"><h2>Decision</h2><div class="fields f3">
+<div><label>Decision</label><select name="decision"><option value="approve">Approve</option><option value="decline">Decline</option></select></div>
+<div><label>Risk loading % (approve)</label><input name="loading" type="number" step="any" value="{{ q.risk_loading_pct }}"></div>
+<div><label>Reason (stored with the quote)</label><input name="note" required placeholder="e.g. controlled hypertension, accept with standard loading"></div></div>
+<p style="margin-top:14px"><button class="btn">Record decision</button></p></form>{% endif %}
+{% endblock %}

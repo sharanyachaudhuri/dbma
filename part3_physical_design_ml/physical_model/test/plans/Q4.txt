@@ -1,0 +1,22 @@
+Q4: 2025 assessments with 2+ chronic diseases (risk report)
+Feature: Range partitioning by AssessmentDate
+
+WITH feature (0.249 ms median):
+  Aggregate
+  Bitmap Heap Scan on health_risk_profile_2025
+  Bitmap Index Scan
+
+WITHOUT feature (5.841 ms median):
+  Aggregate
+  Append
+  Bitmap Heap Scan on health_risk_profile_2023
+  Bitmap Index Scan
+  Bitmap Heap Scan on health_risk_profile_2024
+  Bitmap Index Scan
+  Bitmap Heap Scan on health_risk_profile_2025
+  Bitmap Index Scan
+  Bitmap Heap Scan on health_risk_profile_2026
+  Bitmap Index Scan
+  Seq Scan on health_risk_profile_2027
+  Bitmap Heap Scan on health_risk_profile_old
+  Bitmap Index Scan

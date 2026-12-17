@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="steps"><span class="on">1 Customer</span><span>2 Plan &amp; health questionnaire</span><span>3 Quote</span><span>4 Accept</span><span>5 Policy</span></div>
+<h1>Register a customer</h1><p class="sub">UC1 - the alternate key (name + date of birth) prevents duplicate customers</p>
+<form method="post" class="card"><div class="fields">
+<div><label>First name</label><input name="first_name" required></div><div><label>Last name</label><input name="last_name" required></div>
+<div><label>Date of birth</label><input type="date" name="dob" required></div><div><label>Gender</label><select name="gender"><option value="F">Female</option><option value="M">Male</option></select></div>
+<div style="grid-column:span 2"><label>E-mail</label><input name="email" type="email"></div><div style="grid-column:span 2"><label>Street address</label><input name="address1" required></div>
+<div><label>City</label><input name="city" required></div><div><label>State</label><input name="state" maxlength="2" required></div><div><label>ZIP</label><input name="zip_code" required></div></div>
+<p style="margin-top:16px"><button class="btn">Register and continue</button></p></form>{% endblock %}

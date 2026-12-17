@@ -1,0 +1,112 @@
+{
+  "results": [
+    {
+      "area": "ORM loading: 200 customers + 3 relations",
+      "before": "lazy (N+1)",
+      "before_ms": 242.4,
+      "before_queries": 601,
+      "after": "selectinload",
+      "after_ms": 15.9,
+      "after_queries": 4,
+      "speedup": 15.3,
+      "note": "selectinload issues one IN (...) query per relationship; models use lazy='raise' so N+1 cannot slip back in"
+    },
+    {
+      "area": "Pagination: page at row 7,000",
+      "before": "OFFSET 7000",
+      "before_ms": 1.0,
+      "before_queries": 1,
+      "after": "keyset (id > last)",
+      "after_ms": 0.4,
+      "after_queries": 1,
+      "speedup": 2.6,
+      "note": "keyset reads 25 index entries instead of 7,025"
+    },
+    {
+      "area": "Underwriting queue (1,872 referred quotes)",
+      "before": "live join + 2 subqueries",
+      "before_ms": 17.8,
+      "before_queries": 1,
+      "after": "materialized view",
+      "after_ms": 5.0,
+      "after_queries": 1,
+      "speedup": 3.6,
+      "note": "read on every page view; refresh (19 ms) runs only on referral/decision"
+    },
+    {
+      "area": "Dashboard: risk tiers of all customers",
+      "before": "DISTINCT ON over scores",
+      "before_ms": 2.5,
+      "before_queries": 1,
+      "after": "mv_customer_risk_snapshot",
+      "after_ms": 1.1,
+      "after_queries": 1,
+      "speedup": 2.2,
+      "note": "pre-computed latest score per customer"
+    },
+    {
+      "area": "Write 2,000 assessments",
+      "before": "session.add + flush per row",
+      "before_ms": 676.6,
+      "before_queries": 2000,
+      "after": "bulk insert(executemany)",
+      "after_ms": 139.0,
+      "after_queries": 1,
+      "speedup": 4.9,
+      "note": "psycopg3 pipelines the batch: one round trip per chunk"
+    }
+  ],
+  "plans": {
+    "customer_search": [
+      "Limit (actual rows=25 loops=1)",
+      "  ->  Index Scan using customer_pkey on customer (actual rows=25 loops=1)",
+      "        Filter: ((custlastname)::text ~~* '%ilson%'::text)",
+      "        Rows Removed by Filter: 1043",
+      "Planning Time: 0.863 ms",
+      "Execution Time: 0.888 ms"
+    ],
+    "latest_assessment": [
+      "Limit (actual rows=1 loops=1)",
+      "  ->  Merge Append (actual rows=1 loops=1)",
+      "        Sort Key: health_risk_profile.assessmentdate DESC",
+      "        ->  Index Scan using health_risk_profile_2023_customerid_assessmentdate_bmi_smok_idx on health_risk_profile_2023 health_risk_profile_1 (actual rows=0 loops=1)",
+      "              Index Cond: (customerid = 3719)",
+      "        ->  Index Scan using health_risk_profile_2024_customerid_assessmentdate_bmi_smok_idx on health_risk_profile_2024 health_risk_profile_2 (actual rows=0 loops=1)",
+      "              Index Cond: (customerid = 3719)",
+      "        ->  Index Scan using health_risk_profile_2025_customerid_assessmentdate_bmi_smok_idx on health_risk_profile_2025 health_risk_profile_3 (actual rows=0 loops=1)",
+      "              Index Cond: (customerid = 3719)",
+      "        ->  Index Scan using health_risk_profile_2026_customerid_assessmentdate_bmi_smok_idx on health_risk_profile_2026 health_risk_profile_4 (actual rows=1 loops=1)",
+      "              Index Cond: (customerid = 3719)",
+      "        ->  Index Scan using health_risk_profile_2027_customerid_assessmentdate_bmi_smok_idx on health_risk_profile_2027 health_risk_profile_5 (actual rows=0 loops=1)",
+      "              Index Cond: (customerid = 3719)",
+      "        ->  Index Scan using health_risk_profile_old_customerid_assessmentdate_bmi_smoke_idx on health_risk_profile_old health_risk_profile_6 (actual rows=0 loops=1)",
+      "              Index Cond: (customerid = 3719)",
+      "Planning Time: 0.957 ms",
+      "Execution Time: 0.044 ms"
+    ],
+    "keyset_page": [
+      "Limit (actual rows=25 loops=1)",
+      "  ->  Index Only Scan using customer_pkey on customer (actual rows=25 loops=1)",
+      "        Index Cond: (customerid > 7000)",
+      "        Heap Fetches: 0",
+      "Planning Time: 0.035 ms",
+      "Execution Time: 0.017 ms"
+    ],
+    "quote_by_key": [
+      "Append (actual rows=1 loops=1)",
+      "  Subplans Removed: 18",
+      "  ->  Index Scan using quote_2026_12_pkey on quote_2026_12 quote_1 (actual rows=1 loops=1)",
+      "        Index Cond: ((quoteid = 2) AND (quotedate = CURRENT_DATE))",
+      "Planning Time: 1.143 ms",
+      "Execution Time: 0.020 ms"
+    ],
+    "uw_queue_mv": [
+      "Sort (actual rows=1 loops=1)",
+      "  Sort Key: quotedate, quoteid",
+      "  Sort Method: quicksort  Memory: 25kB",
+      "  ->  Seq Scan on mv_underwriting_queue (actual rows=1 loops=1)",
+      "Planning Time: 0.066 ms",
+      "Execution Time: 0.019 ms"
+    ]
+  }
+}

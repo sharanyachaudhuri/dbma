@@ -1,0 +1,8 @@
+Q2: All policies where a customer is the insured
+Feature: Covering index on ContractingPartyInRole(CustomerID, Role)
+
+WITH feature (0.070 ms median):
+  Index Only Scan on contractingpartyinrole
+
+WITHOUT feature (7.055 ms median):
+  Seq Scan on contractingpartyinrole

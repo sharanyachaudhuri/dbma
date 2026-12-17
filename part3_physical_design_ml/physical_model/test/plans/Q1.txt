@@ -1,0 +1,23 @@
+Q1: Latest health assessment of one customer (quote pricing)
+Feature: B-tree (CustomerID, AssessmentDate DESC) INCLUDE + clustering
+
+WITH feature (0.131 ms median):
+  Limit
+  Merge Append
+  Index Only Scan on health_risk_profile_2023
+  Index Only Scan on health_risk_profile_2024
+  Index Only Scan on health_risk_profile_2025
+  Index Only Scan on health_risk_profile_2026
+  Index Only Scan on health_risk_profile_2027
+  Index Only Scan on health_risk_profile_old
+
+WITHOUT feature (6.188 ms median):
+  Limit
+  Sort
+  Append
+  Seq Scan on health_risk_profile_2023
+  Seq Scan on health_risk_profile_2024
+  Seq Scan on health_risk_profile_2025
+  Seq Scan on health_risk_profile_2026
+  Seq Scan on health_risk_profile_2027
+  Seq Scan on health_risk_profile_old

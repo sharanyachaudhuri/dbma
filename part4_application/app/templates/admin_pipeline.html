@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<h1>ML pipeline and model registry</h1><p class="sub">New files in the data lake trigger ingestion, ODS updates, re-training, champion/challenger promotion and re-scoring - no manual steps.</p>
+<div class="grid g2">
+<div class="card"><h2>Land a new data file</h2><form method="post" action="/admin/pipeline/upload" enctype="multipart/form-data"><div class="fields f3">
+<div><label>Dataset</label><select name="dataset"><option value="clinical_notes">clinical_notes (unstructured)</option><option value="insurance_cost">insurance_cost</option></select></div>
+<div style="grid-column:span 2"><label>CSV file</label><input type="file" name="file" accept=".csv" required></div></div>
+<p style="margin-top:12px"><button class="btn">Upload and run pipeline</button></p></form>
+<p class="small muted">Pending in landing: {% for k, v in pending.items() %}{{ k }}: {{ v|length }} file(s){{ '; ' if not loop.last }}{% endfor %}. The watcher (<span class="mono">python -m ml_module watch</span>) runs the same pipeline when files arrive by other means.</p>
+<form method="post" action="/admin/pipeline/run"><button class="btn secondary">Run pipeline now</button></form></div>
+<div class="card"><h2>Pipeline runs</h2><table><tr><th>Run</th><th>Trigger</th><th>Started</th><th>Status</th><th>Changed</th><th>Promoted</th></tr>
+{% for r in runs %}<tr><td>{{ r.run_id }}</td><td>{{ r.trigger }}</td><td class="small">{{ r.started_at.strftime('%m-%d %H:%M:%S') }}</td><td><span class="pill s-{{ r.status }}">{{ r.status }}</span></td><td class="small">{{ (r.datasets_changed or [])|join(', ') }}</td><td class="small">{{ (r.models_promoted or [])|join(', ') }}</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Model registry (champion = active)</h2><table><tr><th>Model</th><th>Version</th><th>Active</th><th>Algorithm</th><th class="num">Rows</th><th>Metric</th><th>Secondary</th><th>Fairness (4/5 ratio)</th><th>Promotion decision</th></tr>
+{% for m in models %}<tr><td>{{ m.model_name }}</td><td>{{ m.model_version }}</td><td>{% if m.is_active %}<span class="pill s-OK">champion</span>{% endif %}</td><td class="small">{{ m.algorithm }}</td><td class="num">{{ m.training_rows }}</td>
+<td class="small">{{ m.metric_name }} = {{ '%.4g' % m.metric_value }}</td><td class="small">{{ m.secondary_metric_name or '' }} {{ ('= %.4g' % m.secondary_metric_value) if m.secondary_metric_value is not none }}</td>
+<td class="small">{% if m.fairness %}{% for g, v in m.fairness.items() %}{{ g }} {{ v }}{{ '; ' if not loop.last }}{% endfor %}{% endif %}</td><td class="small">{{ m.promotion_decision }}</td></tr>{% endfor %}</table></div>
+<div class="grid g2">
+<div class="card"><h2>Dataset versions (data lake)</h2><table><tr><th>Dataset</th><th>Ver.</th><th class="num">Rows</th><th class="num">New</th><th class="num">Quarantined</th><th>Fingerprint</th></tr>
+{% for v in versions %}<tr><td>{{ v.dataset_name }}</td><td>v{{ v.version_no }}</td><td class="num">{{ v.rows_total }}</td><td class="num">{{ v.rows_new }}</td><td class="num">{{ v.rows_rejected }}</td><td class="mono">{{ v.fingerprint[:12] }}...</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Load log (lineage)</h2><table><tr><th>Target</th><th>Source</th><th class="num">Loaded</th><th class="num">Rejected</th></tr>
+{% for l in loads %}<tr><td class="small">{{ l.target_table }}</td><td class="small mono">{{ l.source_path }}</td><td class="num">{{ l.rows_loaded }}</td><td class="num">{{ l.rows_rejected }}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

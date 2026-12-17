@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Underwriting queue</h1><p class="sub">UC7 - quotes referred by the ML risk tier (HIGH / VERY_HIGH). A person makes every decision; the model never declines.</p>
+<div class="card"><table><tr><th>Quote</th><th>Date</th><th>Customer</th><th class="num">Age</th><th>Plan</th><th>Tier</th><th class="num">Predicted cost</th><th class="num">Chronic risk</th><th class="num">BMI</th><th>Smoker</th><th>Note flags</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.quote_id }}</td><td>{{ r.quote_date }}</td><td><a href="/customers/{{r.customer_id}}">{{ r.customer_name }}</a></td><td class="num">{{ r.age }}</td><td>{{ r.plan_name }}</td><td><span class="pill t-{{r.risk_tier}}">{{ r.risk_tier }}</span></td>
+<td class="num">{{ r.predicted_cost|money0 }}</td><td class="num">{{ r.chronic_risk_probability|pct }}</td><td class="num">{{ r.bmi }}</td><td>{{ r.smoker_status }}</td><td>{% for t in (r.note_risk_terms or []) %}<span class="tag">{{ t }}</span>{% endfor %}</td>
+<td><a class="btn secondary" href="/underwriting/{{r.quote_id}}/{{r.quote_date}}">Review</a></td></tr>{% else %}<tr><td colspan="12" class="muted">The queue is empty.</td></tr>{% endfor %}</table>
+<p class="small muted" style="margin-top:10px">Read from the materialized view analytics.mv_underwriting_queue (denormalized: customer, latest assessment and note flags in one row).</p></div>
+{% endblock %}

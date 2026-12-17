@@ -1,0 +1,21 @@
+Q6: State-level diabetes rates for Power BI map
+Feature: Materialized view mv_regional_risk_summary
+
+WITH feature (0.060 ms median):
+  Seq Scan on mv_regional_risk_summary
+
+WITHOUT feature (1.310 ms median):
+  Aggregate
+  Hash Join
+  Append
+  Bitmap Heap Scan on rhb_2022
+  Bitmap Index Scan
+  Bitmap Heap Scan on rhb_2023
+  Bitmap Index Scan
+  Bitmap Heap Scan on rhb_2024
+  Bitmap Index Scan
+  Bitmap Heap Scan on rhb_2025
+  Bitmap Index Scan
+  Seq Scan on rhb_other
+  Hash
+  Seq Scan on health_geography

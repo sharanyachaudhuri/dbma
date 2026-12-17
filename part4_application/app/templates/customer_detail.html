@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ c.full_name }} <span class="muted small">#{{ c.customer_id }} {{ c.legacy_id or '' }}</span></h1>
+<p class="sub">Customer 360 - profile, health assessments, ML scores, quotes, policies and clinical notes in one view</p>
+<p><a class="btn" href="/quotes/new?customer_id={{ c.customer_id }}">Get a new quote</a></p>
+<div class="grid g3">
+<div class="card"><h2>Profile</h2><table><tr><td class="muted">Date of birth</td><td>{{ c.dob }} (age {{ c.age }})</td></tr><tr><td class="muted">Gender</td><td>{{ c.gender }}</td></tr>
+<tr><td class="muted">E-mail</td><td>{{ c.email or '' }}</td></tr>{% for a in c.addresses %}<tr><td class="muted">Address</td><td>{{ a.address1 }}, {{ a.city }} {{ a.state }} {{ a.zip }}</td></tr>{% endfor %}
+<tr><td class="muted">Customer since</td><td>{{ c.start_date }}</td></tr></table></div>
+<div class="card"><h2>Latest ML risk score</h2>{% set r = c.risk_scores[0] if c.risk_scores else None %}{% if r %}
+<div class="big">{{ r.predicted_annual_cost|money0 }}</div><div class="muted small">predicted annual medical cost ({{ r.model_name }} {{ r.model_version }})</div>
+<p><span class="pill t-{{ r.risk_tier }}">{{ r.risk_tier }}</span> &nbsp; chronic-risk probability <b>{{ r.chronic_risk_probability|pct }}</b> &nbsp; segment {{ r.risk_segment }}</p>
+<p class="small muted">Scored {{ r.score_date }}{% if r.top_factors and r.top_factors.get('cost_anomaly') %} &middot; <b style="color:#b42318">flagged as cost anomaly</b>{% endif %}</p>{% else %}<p class="muted">Not scored yet</p>{% endif %}</div>
+<div class="card"><h2>Policies</h2>{% for p in policies %}<p><a href="/policies/{{p.line_of_business}}/{{p.series_name}}/{{p.plan_name}}/{{p.contract_number}}">{{ p.contract_number }}</a> {{ p.plan_name }} <span class="pill s-{{p.activity_status}}">{{ p.activity_status }}</span><br><span class="small muted">{{ p.modal_premium|money }} / month</span></p>{% else %}<p class="muted">No policies</p>{% endfor %}</div></div>
+<div class="card"><h2>Health assessments</h2><table><tr><th>Date</th><th>Source</th><th class="num">BMI</th><th>Smoker</th><th>Exercise</th><th class="num">BP</th><th class="num">Chol.</th><th class="num">Chronic</th><th class="num">Annual cost</th></tr>
+{% for h in c.assessments %}<tr><td>{{ h.assessment_date }}</td><td>{{ h.data_source }}</td><td class="num">{{ h.bmi }}</td><td>{{ h.smoker_status }}</td><td>{{ h.exercise_level }}</td><td class="num">{{ h.systolic_bp }}/{{ h.diastolic_bp }}</td><td class="num">{{ h.cholesterol }}</td><td class="num">{{ h.chronic_disease_count }}</td><td class="num">{{ h.annual_medical_cost|money0 }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Quotes</h2><table><tr><th>#</th><th>Date</th><th>Plan</th><th>Riders</th><th>Tier</th><th class="num">Premium</th><th>Status</th></tr>
+{% for q in c.quotes %}<tr><td><a href="/quotes/{{q.quote_id}}/{{q.quote_date}}">{{ q.quote_id }}</a></td><td>{{ q.quote_date }}</td><td>{{ q.plan_name }}</td><td class="small">{{ q.riders|map(attribute='rider_name')|join(', ') }}</td><td><span class="pill t-{{q.risk_tier}}">{{ q.risk_tier }}</span></td><td class="num">{{ q.quoted_annual_premium|money }}</td><td><span class="pill s-{{q.status}}">{{ q.status }}</span></td></tr>{% else %}<tr><td colspan="7" class="muted">No quotes</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Clinical notes ({{ c.notes|length }}) - text in the data lake, risk terms from the NLP model</h2><table><tr><th>Specialty</th><th>Title</th><th>Risk terms found</th></tr>
+{% for n in c.notes %}<tr><td>{{ n.specialty }}</td><td>{{ n.title }}</td><td>{% for t in (n.risk_terms or []) %}<span class="tag">{{ t }}</span>{% endfor %}</td></tr>{% else %}<tr><td colspan="3" class="muted">No notes</td></tr>{% endfor %}</table></div>
+{% endblock %}
