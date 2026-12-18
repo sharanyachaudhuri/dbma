@@ -3,15 +3,31 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-  "forwardPorts": [8000],
+  "forwardPorts": [
+    8000
+  ],
   "portsAttributes": {
-    "8000": { "label": "Quote-to-Policy website", "onAutoForward": "openBrowser" },
-    "5432": { "label": "PostgreSQL", "onAutoForward": "silent" }
+    "8000": {
+      "label": "Quote-to-Policy website",
+      "onAutoForward": "openBrowser"
+    },
+    "5432": {
+      "label": "PostgreSQL",
+      "onAutoForward": "silent"
+    }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "bash .devcontainer/start.sh",
   "customizations": {
-    "codespaces": { "openFiles": [".devcontainer/README.md"] },
-    "vscode": { "extensions": ["ms-python.python"] }
-  }
+    "codespaces": {
+      "openFiles": [
+        ".devcontainer/README.md"
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "ms-python.python"
+      ]
+    }
+  },
+  "postAttachCommand": "bash .devcontainer/start.sh"
 }
