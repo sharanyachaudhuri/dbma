@@ -121,10 +121,11 @@
     <p class="lead">An ML-driven insurance web application. Machine-learning models price every quote in real time, risky cases go to a human underwriter, and the models re-train themselves when new data lands.</p>
     <p class="meta">Sharanya Chaudhuri &amp; Denise Thuong · Prof. Jean-Claude Franchitti</p>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/sharanyachaudhuri/dbma">View the code on GitHub</a>
+      <a class="btn primary" href="https://codespaces.new/sharanyachaudhuri/dbma?quickstart=1">Open the live app in Codespaces</a>
+      <a class="btn ghost" href="https://github.com/sharanyachaudhuri/dbma">View the code on GitHub</a>
       <a class="btn ghost" href="#tour">See the walkthrough</a>
     </div>
-    <div class="notice">This page is a showcase. The application itself needs a Python server and a PostgreSQL database, so it runs locally (see <a href="#run" style="color:#fff">Run it</a>). Every screenshot below comes from one clean run of the real app.</div>
+    <div class="notice">This page is a showcase, and every screenshot below comes from one clean run of the real app. To use the app itself, click <b>Open the live app in Codespaces</b>: GitHub starts your own copy, with its database and models, in a few minutes. It needs a free GitHub account and uses that account's free Codespaces hours. You can also run it on your own computer (see <a href="#run" style="color:#fff">Run it</a>).</div>
   </div>
 </div>
 
@@ -243,7 +244,7 @@
 <section id="run">
   <div class="wrap">
     <h2>Run it yourself</h2>
-    <p class="sub">Needs PostgreSQL 16 (with pg_trgm) and Python 3.11+. Full instructions are in the <a href="https://github.com/sharanyachaudhuri/dbma#readme">README</a>.</p>
+    <p class="sub"><b>In your browser:</b> <a href="https://codespaces.new/sharanyachaudhuri/dbma?quickstart=1">open it in GitHub Codespaces</a>. The website opens by itself on port 8000 when it is ready. <b>On your computer:</b> you need PostgreSQL 16 (with pg_trgm) and Python 3.11+; full instructions are in the <a href="https://github.com/sharanyachaudhuri/dbma#readme">README</a>.</p>
 <pre><span class="c"># get the code and the Python packages</span>
 git clone https://github.com/sharanyachaudhuri/dbma.git &amp;&amp; cd dbma
 pip install -r requirements.txt
