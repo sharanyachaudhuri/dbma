@@ -28,6 +28,6 @@
 <div><label>Region</label><select name="region">{% for v in ['Central','Northeast','Northwest','Southeast','Southwest'] %}<option {{ 'selected' if h and h.region==v }}>{{ v }}</option>{% endfor %}</select></div>
 <div><label>Current coverage level</label><select name="coverage_level">{% for v in ['Basic','Standard','Premium','Gold'] %}<option {{ 'selected' if (h and h.coverage_level==v) or (not h and v=='Standard') }}>{{ v }}</option>{% endfor %}</select></div>
 <div class="check" style="margin-top:20px"><input type="checkbox" name="diabetes" id="dia" {{ 'checked' if h and h.diabetes }}><label for="dia" style="margin:0">Diagnosed diabetes</label></div></div>
-<p style="margin-top:16px"><button class="btn">Get my quote</button> <span class="muted small">The ML models price the quote in real time.</span></p></div></form>
+<p style="margin-top:16px"><button class="btn">Get my quote</button></p></div></form>
 <script>function showRiders(){var v=document.getElementById('plan').value;document.querySelectorAll('.riders').forEach(function(d){var on=d.dataset.plan===v;d.style.display=on?'block':'none';d.querySelectorAll('input').forEach(function(i){i.disabled=!on})})}showRiders()</script>
 {% endblock %}
