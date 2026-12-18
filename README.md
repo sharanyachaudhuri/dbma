@@ -3,6 +3,10 @@
 NYU CSCI-GA 2433-001 Database Systems, Fall 2026 (Prof. Jean-Claude Franchitti)
 Team: Sharanya Chaudhuri, Denise Thuong
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/sharanyachaudhuri/dbma?quickstart=1)
+
+**Try the live app in your browser:** click the button above. GitHub starts your own copy of the app with its PostgreSQL 16 database, builds the demo data, trains the models and opens the website (port 8000), which takes a few minutes the first time. It needs a free GitHub account and uses that account's free monthly Codespaces hours. A showcase with screenshots is at https://sharanyachaudhuri.github.io/dbma/
+
 The final project built in four parts:
 
 | Folder | Part | Contents |
