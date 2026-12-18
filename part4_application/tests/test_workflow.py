@@ -146,3 +146,29 @@ def test_customer_page_has_no_n_plus_one():
     html = client.get(f"/customers/{busy}").text
     n = int(re.search(r"<b>(\d+)</b> SQL statement", html).group(1))
     assert n <= 8, n
+
+
+def test_customer_search_by_first_and_full_name():
+    first, last = f"Zelda{RUN}", f"Quorn{RUN}"
+    cid = new_customer(first, last)
+    ids = lambda html: [int(x) for x in re.findall(r'href="/customers/(\d+)"', html)]
+
+    for q in [first.lower(), f"{first} {last}".upper(), f"  {first}   {last} ", last, f"{first[-4:]} {last[:3]}", str(cid)]:
+        r = client.get("/customers", params={"q": q})
+        assert r.status_code == 200
+        assert cid in ids(r.text), q
+    assert cid not in ids(client.get("/customers", params={"q": f"{last} {first}"}).text)   # "last first" is not a full name
+
+    # keyset pagination still walks the matches page by page, without repeats
+    seen, after = [], 0
+    for _ in range(3):
+        html = client.get("/customers", params={"q": "a m", "after": after}).text
+        page = ids(html)
+        assert page == sorted(page) and not set(page) & set(seen)
+        seen += page
+        nxt = re.search(r'href="/customers\?q=a%20m&(?:amp;)?after=(\d+)"', html)
+        if not nxt:
+            break
+        after = int(nxt.group(1))
+        assert after == page[-1]
+    assert len(seen) == 75   # three full pages of 25

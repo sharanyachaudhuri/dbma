@@ -6,5 +6,5 @@
 {% for c in rows %}<tr><td>{{ c.customer_id }}</td><td><a href="/customers/{{c.customer_id}}">{{ c.first_name }} {{ c.last_name }}</a></td><td class="mono">{{ c.legacy_id or '' }}</td><td>{{ c.dob }}</td><td>{{ c.gender }}</td>
 <td style="text-align:right"><a class="btn secondary" href="/quotes/new?customer_id={{c.customer_id}}">Get a quote</a></td></tr>
 {% else %}<tr><td colspan="6" class="muted">No customers match.</td></tr>{% endfor %}</table>
-{% if next_after %}<p style="margin-top:12px"><a class="btn secondary" href="/customers?q={{q}}&after={{next_after}}">Next 25 &rarr;</a></p>{% endif %}</div>
+{% if next_after %}<p style="margin-top:12px"><a class="btn secondary" href="/customers?q={{ q|urlencode }}&after={{next_after}}">Next 25 &rarr;</a></p>{% endif %}</div>
 {% endblock %}

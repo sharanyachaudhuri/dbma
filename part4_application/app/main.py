@@ -114,12 +114,14 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
 def customers(request: Request, q: str = "", after: int = 0, db: Session = Depends(get_db)):
     stmt = select(Customer).options(load_only(Customer.customer_id, Customer.first_name, Customer.last_name,
                                               Customer.dob, Customer.gender, Customer.legacy_id))
-    q = q.strip()
+    q = " ".join(q.split())   # trim and collapse inner spaces, so "  Ashley   King " finds Ashley King
     if q.isdigit():
         stmt = stmt.where(Customer.customer_id == int(q))
-    elif q:   # ILIKE '%x%' on the last name is served by the trigram GIN index ix_customer_lastname_trgm
+    elif q:   # case-insensitive ILIKE '%x%'; the last-name match is served by the trigram GIN index ix_customer_lastname_trgm
         like = f"%{q}%"
-        stmt = stmt.where(or_(Customer.last_name.ilike(like), Customer.legacy_id.ilike(like)))
+        full_name = func.concat_ws(" ", Customer.first_name, Customer.last_name)   # concat_ws skips a NULL first name
+        stmt = stmt.where(or_(Customer.last_name.ilike(like), Customer.first_name.ilike(like),
+                              full_name.ilike(like), Customer.legacy_id.ilike(like)))
     # keyset pagination: WHERE id > last_seen ORDER BY id LIMIT 25 (constant cost, unlike OFFSET)
     rows = db.scalars(stmt.where(Customer.customer_id > after).order_by(Customer.customer_id).limit(25)).all()
     return render(request, "customers.html", rows=rows, q=q, next_after=rows[-1].customer_id if len(rows) == 25 else None)
