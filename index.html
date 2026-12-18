@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote-to-Policy · ML-driven insurance database application</title>
+<meta name="description" content="NYU Database Systems final project: a workflow web app on PostgreSQL 16 with an ML module that prices quotes and re-trains itself when new data lands.">
+<style>
+  :root {
+    --ink: #16202e; --muted: #5b6678; --line: #e2e6ec; --bg: #f6f7f9; --card: #fff;
+    --navy: #13294b; --accent: #2f5bd3; --accent-soft: #e8eefc;
+    --low: #1f7a4d; --med: #2f5bd3; --high: #b9770e; --vhigh: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--accent); }
+  code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header.top { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 10; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px; }
+  header.top strong { letter-spacing: .2px; }
+  header.top nav { display: flex; gap: 20px; font-size: 14px; flex-wrap: wrap; }
+  header.top nav a { color: #c9d4ea; text-decoration: none; }
+  header.top nav a:hover { color: #fff; }
+
+  .hero { background: linear-gradient(180deg, var(--navy) 0%, #1d3a6b 100%); color: #fff; padding: 64px 0 72px; }
+  .hero .eyebrow { color: #a9bce4; font-size: 14px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; margin: 0 0 12px; }
+  .hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.5px; }
+  .hero p.lead { font-size: 19px; color: #dbe4f5; max-width: 720px; margin: 0 0 28px; }
+  .hero .meta { color: #a9bce4; font-size: 14px; margin: 0 0 28px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: #fff; color: var(--navy); }
+  .btn.ghost { border: 1px solid #6f87b8; color: #fff; }
+  .notice { margin-top: 32px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 14px 18px; font-size: 14.5px; color: #dbe4f5; max-width: 760px; }
+
+  section { padding: 64px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.3px; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 760px; }
+  h3 { font-size: 19px; margin: 0 0 6px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: -36px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: 0 6px 20px rgba(19,41,75,.06); }
+  .stat b { display: block; font-size: 28px; color: var(--navy); }
+  .stat span { color: var(--muted); font-size: 14px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .step .n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 28px; }
+  .tier { background: var(--card); border: 1px solid var(--line); border-left: 5px solid; border-radius: 10px; padding: 14px 16px; font-size: 14.5px; }
+  .tier b { display: block; font-size: 15px; }
+  .tier .load { font-size: 22px; font-weight: 700; }
+  .tier.low { border-left-color: var(--low); } .tier.low .load { color: var(--low); }
+  .tier.med { border-left-color: var(--med); } .tier.med .load { color: var(--med); }
+  .tier.high { border-left-color: var(--high); } .tier.high .load { color: var(--high); }
+  .tier.vhigh { border-left-color: var(--vhigh); } .tier.vhigh .load { color: var(--vhigh); }
+  .tier small { color: var(--muted); display: block; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tabs button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 16px; border-radius: 999px; font: inherit; font-size: 14.5px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .gallery { display: none; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .gallery.on { display: grid; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  figure button { display: block; width: 100%; padding: 0; border: 0; background: #eef1f5; cursor: zoom-in; }
+  figure img { display: block; width: 100%; height: 210px; object-fit: cover; object-position: top; }
+  figcaption { padding: 12px 14px 14px; font-size: 14px; color: var(--muted); }
+  figcaption b { color: var(--ink); display: block; font-size: 14.5px; margin-bottom: 2px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f0f3f8; font-size: 13px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap { overflow-x: auto; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+
+  .diagrams { display: grid; gap: 22px; }
+  .diagrams figure img { height: auto; object-fit: contain; background: #fff; }
+
+  .stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 28px; }
+  .stack div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14.5px; }
+  .stack b { display: block; }
+
+  pre { background: #0f1b2d; color: #d7e1f3; padding: 18px 20px; border-radius: 12px; overflow-x: auto; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre .c { color: #8ea3c4; }
+
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+
+  dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+  dialog::backdrop { background: rgba(10,18,32,.82); }
+  dialog img { display: block; max-width: 96vw; max-height: 86vh; border-radius: 8px; }
+  dialog p { color: #e5ebf5; text-align: center; margin: 10px 0 0; font-size: 14.5px; }
+  dialog .x { position: fixed; top: 14px; right: 18px; background: #fff; border: 0; border-radius: 50%; width: 38px; height: 38px; font-size: 22px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <strong>Quote-to-Policy</strong>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#tour">Tour</a>
+      <a href="#models">ML models</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#run">Run it</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">NYU CSCI-GA 2433 · Database Systems · Fall 2026 · Final project</p>
+    <h1>Quote-to-Policy</h1>
+    <p class="lead">An ML-driven insurance web application. Machine-learning models price every quote in real time, risky cases go to a human underwriter, and the models re-train themselves when new data lands.</p>
+    <p class="meta">Sharanya Chaudhuri &amp; Denise Thuong · Prof. Jean-Claude Franchitti</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/sharanyachaudhuri/dbma">View the code on GitHub</a>
+      <a class="btn ghost" href="#tour">See the walkthrough</a>
+    </div>
+    <div class="notice">This page is a showcase. The application itself needs a Python server and a PostgreSQL database, so it runs locally (see <a href="#run" style="color:#fff">Run it</a>). Every screenshot below comes from one clean run of the real app.</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>7,502</b><span>members scored by the active models</span></div>
+    <div class="stat"><b>4</b><span>production models, versioned in a registry</span></div>
+    <div class="stat"><b>14</b><span>business use cases, from registration to re-training</span></div>
+    <div class="stat"><b>6 / 6</b><span>end-to-end tests passing</span></div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">One workflow for agents and underwriters, and a self-updating ML module next to it. Both share a single PostgreSQL 16 database.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Register and ask</h3><p>An agent finds or registers a customer, picks a plan and riders, and fills in today's health questionnaire.</p></div>
+      <div class="step"><div class="n">2</div><h3>Models price it</h3><p>The models predict yearly medical cost and chronic-disease risk. The quote shows the price and the three answers that moved it most.</p></div>
+      <div class="step"><div class="n">3</div><h3>A person decides the risky ones</h3><p>HIGH and VERY_HIGH quotes go to an underwriter, who sees clinical-note flags found by NLP and approves or declines with a reason. The model never declines anyone.</p></div>
+      <div class="step"><div class="n">4</div><h3>Policy in one step</h3><p>Accepting and issuing creates the policy, its parties and benefits, the first invoice and the commissions in one transaction.</p></div>
+    </div>
+
+    <div class="tiers">
+      <div class="tier low"><b>LOW</b><span class="load">−5%</span><small>below the 40th percentile of predicted cost · auto-approved</small></div>
+      <div class="tier med"><b>MEDIUM</b><span class="load">±0%</span><small>40th percentile or above · auto-approved</small></div>
+      <div class="tier high"><b>HIGH</b><span class="load">+15%</span><small>80th percentile or above, or chronic risk ≥ 50% · to underwriter</small></div>
+      <div class="tier vhigh"><b>VERY_HIGH</b><span class="load">+35%</span><small>95th percentile or above · to underwriter</small></div>
+    </div>
+    <p class="note">Commission: 20% to the writing agent plus a 5% coordinator override. Quotes are valid for 30 days.</p>
+  </div>
+</section>
+
+<section id="tour">
+  <div class="wrap">
+    <h2>Walkthrough</h2>
+    <p class="sub">Screenshots from one run of the app, in order: first as an agent, then as an underwriter, then as the data steward who lands new data. The footer of every page counts the SQL statements it ran. Click a screenshot to enlarge it.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-g="g-agent">Agent: quote to policy</button>
+      <button role="tab" aria-selected="false" data-g="g-uw">Underwriter</button>
+      <button role="tab" aria-selected="false" data-g="g-ml">ML pipeline &amp; re-training</button>
+    </div>
+
+    <div class="gallery on" id="g-agent">
+      <figure><button><img loading="lazy" src="img/01_dashboard_initial.png" alt="Dashboard"></button><figcaption><b>Dashboard</b>6,000 members scored by the v1 models after the initial pipeline run.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/13_customer_search_keyset.png" alt="Customer search"></button><figcaption><b>Customer search</b>Search by name, member id or number, with keyset paging.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/03_uc1_register_customer.png" alt="Register a customer"></button><figcaption><b>Register a customer</b>Name plus date of birth is an alternate key, so duplicates are rejected.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/04_uc2_uc3_plan_and_questionnaire.png" alt="Plan and questionnaire"></button><figcaption><b>Plan and health questionnaire</b>Plan, riders and today's answers, pre-filled from the latest assessment.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/05_uc4_uc5_ml_priced_quote_auto_approved.png" alt="ML-priced quote"></button><figcaption><b>ML-priced quote</b>Priced in real time with the three answers that moved the cost most. LOW tier, so it is approved automatically.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/06_uc8_quote_accepted.png" alt="Quote accepted"></button><figcaption><b>Quote accepted</b>The applicant accepts the quote.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/07_uc9_uc11_policy_issued_billing_commission.png" alt="Policy issued"></button><figcaption><b>Policy issued</b>Parties, benefits, first invoice and commissions, all created in one transaction.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/14_customer_360_with_nlp_notes.png" alt="Customer 360"></button><figcaption><b>Customer 360</b>Profile, ML score, assessments, quotes and clinical notes in seven SQL statements.</figcaption></figure>
+    </div>
+
+    <div class="gallery" id="g-uw">
+      <figure><button><img loading="lazy" src="img/08_uc6_high_risk_quote_referred.png" alt="High-risk quote referred"></button><figcaption><b>High-risk quote</b>VERY_HIGH tier, +35% loading, referred to an underwriter.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/09_uc7_underwriting_queue.png" alt="Underwriting queue"></button><figcaption><b>Underwriting queue</b>Read from a materialized view in one SQL statement.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/10_uc7_review_with_nlp_note_flags.png" alt="Review with NLP flags"></button><figcaption><b>Review with clinical-note flags</b>The note from the data lake, with the risk terms the NLP found.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/11_uc7_underwriter_review.png" alt="Underwriter decision"></button><figcaption><b>Underwriter decision</b>Approved with a 50% loading and a recorded reason.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/12_uc7_quote_after_underwriter_approval.png" alt="Quote after decision"></button><figcaption><b>After the decision</b>Re-priced, with the underwriter's reason stored on the quote.</figcaption></figure>
+    </div>
+
+    <div class="gallery" id="g-ml">
+      <figure><button><img loading="lazy" src="img/02_pipeline_after_initial_load.png" alt="Pipeline after initial load"></button><figcaption><b>Initial pipeline run</b>Four v1 champions, two dataset versions and the load lineage.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/15_pipeline_upload_new_batch.png" alt="Upload a new batch"></button><figcaption><b>Landing new data</b>A new member file uploaded from the app starts the pipeline.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/16_pipeline_after_retraining_registry.png" alt="Registry after re-training"></button><figcaption><b>After re-training</b>Only the affected models re-trained; v2 challengers promoted with the reason and fairness ratios stored.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/17_dashboard_after_retraining.png" alt="Dashboard after re-training"></button><figcaption><b>Dashboard after re-training</b>7,502 members re-scored by the v2 champions.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="wrap">
+    <h2>The ML module</h2>
+    <p class="sub">New files in the data lake start the pipeline: ingest, validate, update the database, re-train only the models whose data changed, promote a challenger only if it is at least as good and no less fair, then re-score every member. No manual steps.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Model</th><th>Predicts</th><th>Algorithm</th><th>Active version</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><b>cost_model</b></td><td>Annual medical cost</td><td>Linear regression</td><td>MAE $2,005 · R² 0.885</td><td>Price, tier, explanation</td></tr>
+        <tr><td><b>chronic_risk_model</b></td><td>2+ chronic conditions</td><td>Logistic regression</td><td>AUC 0.844 · PR-AUC 0.483</td><td>Tier (probability ≥ 0.5)</td></tr>
+        <tr><td><b>risk_segmentation</b></td><td>Member segment</td><td>K-means, k = 4</td><td>Silhouette 0.194</td><td>Segment shown to agents</td></tr>
+        <tr><td><b>note_specialty_classifier</b> + rule NLP</td><td>Note specialty and risk terms</td><td>TF-IDF + logistic regression; negation-aware rules</td><td>Accuracy 0.879 · macro-F1 0.863</td><td>Risk flags for underwriters</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Figures are for the v2 champions after the documented run. Training uses real public datasets (medical insurance cost, CDC BRFSS, CDC PLACES, MTSamples clinical notes). Demo member names are synthetic, and the notes are linked to members at random.</p>
+
+    <div class="stack">
+      <div><b>Champion / challenger</b>A new version replaces the active one only within a set quality tolerance, compared on the same test set.</div>
+      <div><b>Fairness gate</b>The four-fifths ratio by gender and region may not drop by more than 0.05.</div>
+      <div><b>Lineage</b>Each model records the exact dataset versions it learned from; each quote records the model versions that priced it.</div>
+      <div><b>Safe runs</b>If a run fails midway, the database and the lake files are rolled back together.</div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <h2>Architecture</h2>
+    <p class="sub">Three tiers: server-rendered pages, a FastAPI service with one transaction per business action, and the Part III PostgreSQL design plus a file-based data lake.</p>
+    <div class="diagrams">
+      <figure><button><img loading="lazy" src="img/p4_application_architecture.png" alt="Application architecture"></button><figcaption><b>Application architecture</b>Presentation, application and data tiers, with the ML module beside them.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/p4_ml_pipeline.png" alt="ML pipeline"></button><figcaption><b>ML pipeline</b>Automatic ingestion, re-training, promotion and re-scoring.</figcaption></figure>
+      <figure><button><img loading="lazy" src="img/p4_quote_state_machine.png" alt="Quote states"></button><figcaption><b>Quote states</b>The states a quote moves through and the use case behind each transition.</figcaption></figure>
+    </div>
+    <div class="stack">
+      <div><b>Database</b>PostgreSQL 16: range partitions, pg_trgm search, materialized views</div>
+      <div><b>Application</b>FastAPI, SQLAlchemy 2.0 ORM, Jinja2 templates</div>
+      <div><b>Machine learning</b>scikit-learn, pandas, a file-based bronze / silver / gold lake</div>
+      <div><b>Testing</b>pytest end-to-end tests through the web layer, Playwright screenshots</div>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <h2>Run it yourself</h2>
+    <p class="sub">Needs PostgreSQL 16 (with pg_trgm) and Python 3.11+. Full instructions are in the <a href="https://github.com/sharanyachaudhuri/dbma#readme">README</a>.</p>
+<pre><span class="c"># get the code and the Python packages</span>
+git clone https://github.com/sharanyachaudhuri/dbma.git &amp;&amp; cd dbma
+pip install -r requirements.txt
+
+<span class="c"># point the tools at your database server</span>
+export PGHOST=localhost PGPORT=5432 PGUSER=postgres
+export DATABASE_URL="postgresql+psycopg://postgres@localhost:5432/insurance_app"
+
+<span class="c"># build the demo database, land the first data files, train the v1 models (~20 s)</span>
+cd part4_application
+bash scripts/reset_demo.sh
+
+<span class="c"># start the site, then open http://localhost:8000</span>
+uvicorn app.main:app --port 8000</pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Quote-to-Policy · Sharanya Chaudhuri &amp; Denise Thuong · NYU CSCI-GA 2433-001 Database Systems, Fall 2026 · <a href="https://github.com/sharanyachaudhuri/dbma">github.com/sharanyachaudhuri/dbma</a></div>
+</footer>
+
+<dialog id="zoom"><button class="x" aria-label="Close">×</button><img alt=""><p></p></dialog>
+
+<script>
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+      document.querySelectorAll('.gallery').forEach(function (g) { g.classList.toggle('on', g.id === b.dataset.g); });
+    });
+  });
+  var dlg = document.getElementById('zoom');
+  document.querySelectorAll('figure button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var img = b.querySelector('img'), cap = b.parentNode.querySelector('figcaption');
+      dlg.querySelector('img').src = img.src;
+      dlg.querySelector('img').alt = img.alt;
+      var t = cap ? cap.querySelector('b') : null;
+      dlg.querySelector('p').textContent = cap ? (t ? t.textContent + ': ' + cap.textContent.slice(t.textContent.length).trim() : cap.textContent) : '';
+      if (dlg.showModal) dlg.showModal(); else window.open(img.src);
+    });
+  });
+  dlg.addEventListener('click', function () { dlg.close(); });
+</script>
+</body>
+</html>
